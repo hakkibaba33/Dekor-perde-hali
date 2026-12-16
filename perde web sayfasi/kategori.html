@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kategoriler | Dekor Perde</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="kategori.css" />
+  <style>
+    .cat-simple-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: #faf8f4;
+      border: 1px solid #e6dfd5;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .cat-simple-head h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.45rem, 2.3vw, 1.85rem);
+      line-height: 1.2;
+      color: #1e2420;
+    }
+
+    .cat-simple-sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #5c655e;
+    }
+
+    .subcat-bar-compact {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .subcat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #dfd6c9;
+      background: #ffffff;
+      color: #262d28;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .subcat-chip:hover {
+      border-color: #7a5c43;
+      background: #f5efe7;
+    }
+
+    .subcat-chip.active {
+      background: #7a5c43;
+      border-color: #7a5c43;
+      color: #ffffff;
+    }
+
+    .subcat-chip-count {
+      font-size: 0.75rem;
+      opacity: 0.85;
+    }
+
+    .cat-toolbar-card {
+      background: #ffffff;
+      border: 1px solid #e6dfd5;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+    }
+
+    .cat-toolbar-card .cat-top-bar {
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 640px) {
+      .cat-simple-head {
+        padding: 15px 16px;
+        border-radius: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-info">
+    <div class="container top-info-inner">
+      <span>Özel ölçü dikim • Atölyeden doğrudan evinize</span>
+      <span>Ölçü ve fiyat bilgisi için WhatsApp'tan ulaşabilirsiniz</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        Dekor PERDE
+        <span>Özel Dikim &amp; Katalog</span>
+      </a>
+      <nav class="nav-links" aria-label="Ana Menü">
+        <a href="kategori.html?tur=plise">Plise Perde</a>
+        <a href="kategori.html?tur=zebra">Zebra Perde</a>
+        <a href="kategori.html?tur=stor">Stor Perde</a>
+        <a href="kategori.html?tur=tul">Tül Perde</a>
+        <a href="kategori.html?tur=fon">Fon Perde</a>
+        <a href="kategori.html?tur=blackout">Blackout</a>
+        <a href="referanslar.html">Referanslar</a>
+        <a class="btn btn-wa" href="https://wa.me/905444049181" target="_blank" rel="noopener noreferrer">
+          WhatsApp
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="filter-backdrop" class="filter-backdrop" aria-hidden="true"></div>
+
+  <aside id="filter-drawer" class="filter-drawer" aria-label="Soldan Açılan Filtre Menüsü" aria-hidden="true">
+    <div class="filter-drawer-head">
+      <h2>Modelleri Filtrele</h2>
+      <button type="button" id="close-filter-drawer" class="filter-close-btn" aria-label="Filtre menüsünü kapat">×</button>
+    </div>
+
+    <div>
+      <span class="filter-group-label">Renk Seçeneğine Göre</span>
+      <div class="filter-color-chips" id="filter-color-chips">
+        <button type="button" class="filter-color-btn active" data-color="all">Tüm Renkler</button>
+      </div>
+    </div>
+
+    <div>
+      <label for="filter-max-price" class="filter-group-label" id="filter-max-price-label">Maksimum Birim Fiyat (TL)</label>
+      <input type="number" id="filter-max-price" class="filter-price-input" min="0" step="50" placeholder="Örn: 1200" />
+    </div>
+
+    <div class="filter-drawer-footer">
+      <button type="button" id="reset-filters-btn" class="filter-reset-btn">Sıfırla</button>
+      <button type="button" id="apply-close-drawer-btn" class="filter-apply-btn">Sonuçları Gör</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="category-page-wrapper">
+      <div class="container">
+        <section class="cat-simple-head" aria-label="Kategori Başlığı">
+          <div>
+            <h1 id="category-main-title">Perde Modelleri</h1>
+            <p class="cat-simple-sub" id="category-sub-desc">Özel ölçü üretim seçenekleriyle modelleri inceleyin.</p>
+          </div>
+        </section>
+
+        <div class="subcat-bar-compact" id="subcategory-panel" style="display: none;" aria-label="Alt Kategoriler"></div>
+
+        <div class="cat-toolbar-card">
+          <div class="cat-top-bar">
+            <div class="cat-top-left">
+              <button type="button" id="toggle-filter-drawer" class="filter-drawer-toggle" aria-expanded="false" aria-controls="filter-drawer">
+                <span>☰ Filtrele</span>
+                <span id="filter-active-count" class="filter-active-pill" style="display:none;">0</span>
+              </button>
+              <span class="cat-count-info" id="cat-count-info">Modeller yükleniyor...</span>
+            </div>
+            <select id="cat-sort-select" class="cat-sort-select" aria-label="Sıralama">
+              <option value="default">Sıralama: Varsayılan</option>
+              <option value="price-asc">Birim Fiyat: Düşükten Yükseğe</option>
+              <option value="price-desc">Birim Fiyat: Yüksekten Düşüğe</option>
+              <option value="name-asc">İsim: A - Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="product-grid-container" id="product-grid">
+          <p style="grid-column:1/-1;text-align:center;padding:36px;color:#666;">Modeller getiriliyor...</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Dekor PERDE</h4>
+          <p>Özel ölçü plise, zebra, stor, tül, fon ve blackout perdeler için sade ve güvenilir online vitrin.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Kategoriler</h4>
+          <a href="kategori.html?tur=plise">Plise Perde</a>
+          <a href="kategori.html?tur=zebra">Zebra Perde</a>
+          <a href="kategori.html?tur=stor">Stor Perde</a>
+          <a href="kategori.html?tur=tul">Tül Perde</a>
+          <a href="kategori.html?tur=fon">Fon Perde</a>
+          <a href="kategori.html?tur=blackout">Blackout</a>
+          <a href="referanslar.html">Referanslar</a>
+        </div>
+        <div class="footer-col">
+          <h4>İletişim &amp; Bilgi</h4>
+          <a href="https://wa.me/905444049181" target="_blank" rel="noopener noreferrer">WhatsApp İletişim</a>
+          <p>Tahmini fiyatlar ölçü ve kumaş teyidi ile kesinleşir.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Dekor Perde</span>
+        <span>Özel dikim perde kataloğu</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="store.js"></script>
+  <script>
+    const CATEGORY_META = {
+      plise:    { baslik: "Plise Perde Modelleri",    birim: "m²", alt: "Cam balkon ve pencereler için özel ölçü plise modelleri." },
+      zebra:    { baslik: "Zebra Perde Modelleri",    birim: "m²", alt: "Işık kontrolü sağlayan özel ölçü zebra perde seçenekleri." },
+      stor:     { baslik: "Stor Perde Modelleri",     birim: "m²", alt: "Yaşam alanları için özel ölçü stor perde modelleri." },
+      tul:      { baslik: "Tül Perde Modelleri",      birim: "m",  alt: "Pile sıklığına göre özel dikim tül perde modelleri." },
+      fon:      { baslik: "Fon Perde Modelleri",      birim: "m",  alt: "Mekân dekorasyonunu tamamlayan özel dikim fon perdeler." },
+      blackout: { baslik: "Blackout Perde Modelleri", birim: "m²", alt: "Yüksek karartma sağlayan özel ölçü blackout perdeler." }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const activeTur = (params.get("tur") || "zebra").trim().toLowerCase();
+    const meta = CATEGORY_META[activeTur] || {
+      baslik: `${activeTur.charAt(0).toUpperCase() + activeTur.slice(1)} Perde Modelleri`,
+      birim: "m²",
+      alt: "Özel ölçü üretim seçenekleriyle modelleri inceleyin."
+    };
+
+    document.title = `${meta.baslik} | Dekor Perde`;
+    document.getElementById("category-main-title").textContent = meta.baslik;
+    document.getElementById("category-sub-desc").textContent = meta.alt;
+    document.getElementById("filter-max-price-label").textContent = `Maksimum Fiyat (TL / ${meta.birim})`;
+
+    function esc(val) {
+      if (window.PerdeStore && typeof PerdeStore.escapeHtml === "function") {
+        return PerdeStore.escapeHtml(String(val ?? ""));
+      }
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getDiscountInfo(item) {
+      const normal = Number(item.birim_fiyat || 0);
+      const promo = Number(item.indirim_fiyat || 0);
+      const hasDiscount = promo > 0 && normal > 0 && promo < normal;
+      const pct = hasDiscount ? Math.round(((normal - promo) / normal) * 100) : 0;
+      return {
+        normal,
+        promo,
+        hasDiscount,
+        pct,
+        effective: hasDiscount ? promo : normal
+      };
+    }
+
+    function getCornerBadgeText(item) {
+      const direct = String(item.rozet || "").trim();
+      if (direct) return direct;
+      const desc = String(item.aciklama || "");
+      const match = desc.match(/\[(?:rozet|etiket)\s*:\s*([^\]]+)\]/i);
+      return match && match[1].trim() ? match[1].trim() : "";
+    }
+
+    function getItemSubcategorySlug(item) {
+      if (item.alt_kategori) return String(item.alt_kategori).trim().toLowerCase();
+      const desc = String(item.aciklama || "");
+      const m = desc.match(/\[(?:alt_kategori|sub)\s*:\s*([^\]]+)\]/i);
+      return m ? m[1].trim().toLowerCase() : "";
+    }
+
+    let categoryItems = [];
+    let activeSubcats = [];
+    let visibleItems = [];
+    let selectedSubcategory = "all";
+    let selectedColorFilter = "all";
+    let maxPriceFilter = null;
+    let sortMode = "default";
+
+    const drawerEl = document.getElementById("filter-drawer");
+    const backdropEl = document.getElementById("filter-backdrop");
+    const toggleDrawerBtn = document.getElementById("toggle-filter-drawer");
+    const closeDrawerBtn = document.getElementById("close-filter-drawer");
+    const applyCloseBtn = document.getElementById("apply-close-drawer-btn");
+    const activeCountBadge = document.getElementById("filter-active-count");
+    const maxPriceInput = document.getElementById("filter-max-price");
+
+    function setDrawerOpen(open) {
+      drawerEl.classList.toggle("open", open);
+      backdropEl.classList.toggle("open", open);
+      toggleDrawerBtn.classList.toggle("open", open);
+      toggleDrawerBtn.setAttribute("aria-expanded", String(open));
+      drawerEl.setAttribute("aria-hidden", String(!open));
+      backdropEl.setAttribute("aria-hidden", String(!open));
+      document.body.style.overflow = open ? "hidden" : "";
+    }
+
+    toggleDrawerBtn.addEventListener("click", () => setDrawerOpen(!drawerEl.classList.contains("open")));
+    closeDrawerBtn.addEventListener("click", () => setDrawerOpen(false));
+    applyCloseBtn.addEventListener("click", () => setDrawerOpen(false));
+    backdropEl.addEventListener("click", () => setDrawerOpen(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && drawerEl.classList.contains("open")) {
+        setDrawerOpen(false);
+      }
+    });
+
+    function buildColorFilterChips(items) {
+      const wrap = document.getElementById("filter-color-chips");
+      const uniqueColors = new Set();
+      items.forEach(item => {
+        if (Array.isArray(item.renkler)) {
+          item.renkler.forEach(r => {
+            const clean = String(r || "").trim().toLowerCase();
+            if (clean) uniqueColors.add(clean);
+          });
+        }
+      });
+
+      const chipsHtml = [
+        `<button type="button" class="filter-color-btn ${selectedColorFilter === "all" ? "active" : ""}" data-color="all">Tüm Renkler</button>`,
+        ...Array.from(uniqueColors).map(c =>
+          `<button type="button" class="filter-color-btn ${selectedColorFilter === c ? "active" : ""}" data-color="${esc(c)}">${esc(c)}</button>`
+        )
+      ].join("");
+
+      wrap.innerHTML = chipsHtml;
+      wrap.querySelectorAll(".filter-color-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedColorFilter = btn.dataset.color;
+          wrap.querySelectorAll(".filter-color-btn").forEach(b => b.classList.toggle("active", b === btn));
+          applyFiltersAndSort();
+        });
+      });
+    }
+
+    function updateActiveFilterIndicator() {
+      let count = 0;
+      if (selectedColorFilter !== "all") count += 1;
+      if (maxPriceFilter !== null && !isNaN(maxPriceFilter) && maxPriceFilter > 0) count += 1;
+
+      if (count > 0) {
+        activeCountBadge.textContent = String(count);
+        activeCountBadge.style.display = "inline-flex";
+      } else {
+        activeCountBadge.style.display = "none";
+      }
+    }
+
+    function renderSubcategoryChips(subcats) {
+      activeSubcats = Array.isArray(subcats) ? subcats : [];
+      const wrap = document.getElementById("subcategory-panel");
+
+      if (activeSubcats.length === 0) {
+        wrap.style.display = "none";
+        wrap.innerHTML = "";
+        return;
+      }
+
+      wrap.style.display = "flex";
+      const allCount = categoryItems.length;
+      const allChip = `
+        <button type="button" class="subcat-chip ${selectedSubcategory === "all" ? "active" : ""}" data-sub="all">
+          <span>Tümü</span>
+          <span class="subcat-chip-count">${allCount}</span>
+        </button>
+      `;
+
+      const itemsHtml = activeSubcats.map(sc => {
+        const slug = String(sc.slug || "").toLowerCase();
+        const count = categoryItems.filter(it => getItemSubcategorySlug(it) === slug).length;
+        const activeClass = selectedSubcategory === slug ? "active" : "";
+        return `
+          <button type="button" class="subcat-chip ${activeClass}" data-sub="${esc(slug)}">
+            <span>${esc(sc.ad)}</span>
+            <span class="subcat-chip-count">${count}</span>
+          </button>
+        `;
+      }).join("");
+
+      wrap.innerHTML = allChip + itemsHtml;
+      wrap.querySelectorAll("[data-sub]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedSubcategory = btn.dataset.sub;
+          applyFiltersAndSort();
+        });
+      });
+    }
+
+    function applyFiltersAndSort() {
+      updateActiveFilterIndicator();
+      renderSubcategoryChips(activeSubcats);
+
+      visibleItems = categoryItems.filter(item => {
+        const itemSub = getItemSubcategorySlug(item);
+        const matchSub = selectedSubcategory === "all" || itemSub === selectedSubcategory;
+
+        const itemColors = Array.isArray(item.renkler)
+          ? item.renkler.map(r => String(r || "").trim().toLowerCase())
+          : [];
+        const matchColor = selectedColorFilter === "all" || itemColors.includes(selectedColorFilter);
+
+        const price = getDiscountInfo(item).effective;
+        const matchPrice =
+          maxPriceFilter === null || isNaN(maxPriceFilter) || maxPriceFilter <= 0 || price <= maxPriceFilter;
+
+        return matchSub && matchColor && matchPrice;
+      });
+
+      if (sortMode === "price-asc") {
+        visibleItems.sort((a, b) => getDiscountInfo(a).effective - getDiscountInfo(b).effective);
+      } else if (sortMode === "price-desc") {
+        visibleItems.sort((a, b) => getDiscountInfo(b).effective - getDiscountInfo(a).effective);
+      } else if (sortMode === "name-asc") {
+        visibleItems.sort((a, b) => (a.ad || "").localeCompare(b.ad || "", "tr"));
+      }
+
+      renderList();
+    }
+
+    function renderList() {
+      const grid = document.getElementById("product-grid");
+      const countEl = document.getElementById("cat-count-info");
+      countEl.textContent = `${visibleItems.length} model (${meta.birim})`;
+
+      if (visibleItems.length === 0) {
+        const hasActiveFilter =
+          selectedSubcategory !== "all" ||
+          selectedColorFilter !== "all" ||
+          (maxPriceFilter !== null && maxPriceFilter > 0);
+        grid.innerHTML = hasActiveFilter
+          ? `<p style="grid-column:1/-1;text-align:center;padding:40px;color:#666;">Seçili filtre kriterlerine uygun model bulunamadı.</p>`
+          : `<p style="grid-column:1/-1;text-align:center;padding:40px;color:#666;">Bu kategoride henüz model eklenmemiş.</p>`;
+        return;
+      }
+
+      grid.innerHTML = visibleItems.map(item => {
+        const rawImg = (Array.isArray(item.fotolar) && item.fotolar[0]) || `images/cat-${activeTur}.jpg`;
+        const imgSrc = esc(rawImg);
+        const birim = (item.tur === "tul" || item.tur === "fon") ? "m" : "m²";
+        const disc = getDiscountInfo(item);
+        const discountBadgeText = disc.hasDiscount ? (disc.pct > 0 ? `%${disc.pct} İndirim` : "İndirim") : "";
+        const rozetText = getCornerBadgeText(item);
+
+        const priceHtml = disc.hasDiscount
+          ? `
+            <div class="perde-price-stack">
+              <span class="perde-old-price">${disc.normal.toLocaleString("tr-TR")} TL / ${birim}</span>
+              <div class="perde-promo-price">${disc.promo.toLocaleString("tr-TR")} TL <small>/ ${birim}</small></div>
+            </div>
+          `
+          : `
+            <div class="perde-card-price">
+              <span>${disc.normal.toLocaleString("tr-TR")} TL</span>
+              <small>/ ${birim}</small>
+            </div>
+          `;
+
+        const renkEtiketleri = (Array.isArray(item.renkler) ? item.renkler : [])
+          .map(r => `<span class="perde-color-tag">${esc(r)}</span>`)
+          .join("");
+        const idOrCode = encodeURIComponent(item.id || item.kod || "");
+
+        return `
+          <a class="perde-card" href="urun.html?id=${idOrCode}">
+            <div class="perde-card-img-wrap">
+              ${discountBadgeText ? `<span class="perde-discount-badge">${esc(discountBadgeText)}</span>` : ""}
+              <img src="${imgSrc}" alt="${esc(item.ad || item.kod || "")}" onerror="this.style.display='none'" />
+              ${rozetText ? `<span class="perde-corner-badge">${esc(rozetText)}</span>` : ""}
+            </div>
+            <div class="perde-card-body">
+              <span class="perde-card-code">${esc(item.kod || item.id || "")}</span>
+              <h2 class="perde-card-title">${esc(item.ad || "")}</h2>
+              ${renkEtiketleri ? `<div class="perde-card-colors">${renkEtiketleri}</div>` : ""}
+              <div class="perde-card-price-row">
+                ${priceHtml}
+                <span class="perde-card-cta">Ölçü Hesapla →</span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join("");
+    }
+
+    maxPriceInput.addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      maxPriceFilter = e.target.value.trim() === "" || isNaN(val) ? null : val;
+      applyFiltersAndSort();
+    });
+
+    document.getElementById("reset-filters-btn").addEventListener("click", () => {
+      selectedSubcategory = "all";
+      selectedColorFilter = "all";
+      maxPriceFilter = null;
+      maxPriceInput.value = "";
+      buildColorFilterChips(categoryItems);
+      applyFiltersAndSort();
+    });
+
+    document.getElementById("cat-sort-select").addEventListener("change", (e) => {
+      sortMode = e.target.value;
+      applyFiltersAndSort();
+    });
+
+    (async function initCategory() {
+      try {
+        if (!window.PerdeStore || typeof PerdeStore.getAllAsync !== "function") {
+          throw new Error("PerdeStore bulunamadı. store.js dosyasını kontrol edin.");
+        }
+        const [allItems, subcats] = await Promise.all([
+          PerdeStore.getAllAsync(),
+          typeof PerdeStore.getSubcategoriesAsync === "function"
+            ? PerdeStore.getSubcategoriesAsync(activeTur)
+            : Promise.resolve([])
+        ]);
+        categoryItems = allItems.filter(item => String(item.tur || "").trim().toLowerCase() === activeTur);
+        activeSubcats = subcats;
+        buildColorFilterChips(categoryItems);
+        applyFiltersAndSort();
+      } catch (err) {
+        console.error("Kategori yükleme hatası:", err);
+        document.getElementById("cat-count-info").textContent = "Yükleme hatası";
+        document.getElementById("product-grid").innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:36px;color:#b42318;">Veriler yüklenemedi: ${esc(err.message)}</p>`;
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ürün Detayı &amp; Ölçü Hesaplama | Dekor Perde</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="urun.css" />
+  <style>
+    .urun-main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 28px;
+      align-items: start;
+      margin-bottom: 24px;
+    }
+
+    .urun-right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .urun-details-box {
+      background: #ffffff;
+      border: 1px solid #e6dfd5;
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: 0 8px 24px rgba(30, 36, 32, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .urun-details-box .urun-title {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+      line-height: 1.25;
+      color: #1e2420;
+    }
+
+    .urun-details-box .urun-price-box {
+      margin: 0;
+      padding: 14px 16px;
+      background: #faf8f4;
+      border: 1px solid #ebe4da;
+      border-radius: 14px;
+    }
+
+    .urun-details-box .urun-unit-price {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #1e2420;
+    }
+
+    .urun-details-box .urun-unit-price.is-promo {
+      color: #b42318;
+    }
+
+    .urun-calc-section {
+      background: #ffffff;
+      border: 1px solid #e2d9cd;
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 10px 28px rgba(30, 36, 32, 0.04);
+    }
+
+    .urun-calc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #efe9e0;
+    }
+
+    .urun-calc-head h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      color: #1e2420;
+    }
+
+    .calc-fields-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .calc-fields-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .calc-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .calc-field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #2c352f;
+    }
+
+    .calc-field input,
+    .calc-field select {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid #d7cec1;
+      border-radius: 11px;
+      background: #fcfbf9;
+      font-size: 0.94rem;
+      color: #1e2420;
+      box-sizing: border-box;
+    }
+
+    .calc-field input:focus,
+    .calc-field select:focus {
+      outline: none;
+      border-color: #7a5c43;
+      background: #ffffff;
+    }
+
+    .calc-field input.input-error {
+      border-color: #b42318;
+      background: #fff8f7;
+    }
+
+    .calc-inline-error {
+      font-size: 0.8rem;
+      color: #b42318;
+      font-weight: 600;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .calc-summary-card {
+      background: #faf7f2;
+      border: 1px solid #e6ddd0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .calc-summary-card .calc-result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+      color: #4f5851;
+    }
+
+    .calc-summary-card .calc-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid #e5dccf;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #1e2420;
+    }
+
+    .calc-summary-card .wa-order-btn {
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    .urun-bottom-accordions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .urun-bottom-accordions .urun-accordion {
+      margin-top: 0;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #e6dfd5;
+    }
+
+    @media (max-width: 920px) {
+      .urun-main-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .calc-fields-2,
+      .calc-fields-3 {
+        grid-template-columns: 1fr;
+      }
+      .urun-details-box,
+      .urun-calc-section {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-info">
+    <div class="container top-info-inner">
+      <span>Özel ölçü dikim • Atölyeden doğrudan evinize</span>
+      <span>Tahmini fiyat ölçü ve kumaş teyidi ile kesinleşir</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        Dekor PERDE
+        <span>Özel Dikim &amp; Katalog</span>
+      </a>
+      <nav class="nav-links" aria-label="Ana Menü">
+        <a href="kategori.html?tur=plise">Plise Perde</a>
+        <a href="kategori.html?tur=zebra">Zebra Perde</a>
+        <a href="kategori.html?tur=stor">Stor Perde</a>
+        <a href="kategori.html?tur=tul">Tül Perde</a>
+        <a href="kategori.html?tur=fon">Fon Perde</a>
+        <a href="kategori.html?tur=blackout">Blackout</a>
+        <a href="referanslar.html">Referanslar</a>
+        <a class="btn btn-wa" href="https://wa.me/905444049181" target="_blank" rel="noopener noreferrer">
+          WhatsApp
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container urun-wrap">
+    <nav class="urun-breadcrumb" aria-label="Sayfa Yolu">
+      <a href="index.html">Ana Sayfa</a>
+      <span>/</span>
+      <a id="bc-cat-link" href="kategori.html?tur=zebra">Zebra Perde</a>
+      <span>/</span>
+      <span id="bc-product-code">Yükleniyor...</span>
+    </nav>
+
+    <div class="urun-main-layout">
+      <!-- SOL SÜTUN: ÜRÜN GÖRSELİ -->
+      <section class="urun-gallery-card">
+        <div class="urun-main-img-box" id="main-img-trigger" title="Büyütmek için tıklayın">
+          <span class="urun-img-badge" id="p-discount-badge" style="display: none;">İndirim</span>
+          <img id="main-product-img" src="" alt="Perde görseli" style="display: none;" />
+          <span class="urun-img-corner-rozet" id="p-corner-rozet" style="display: none;"></span>
+          <span class="urun-zoom-hint">🔍 Büyüt</span>
+        </div>
+        <div class="urun-thumbs" id="product-thumbs"></div>
+      </section>
+
+      <!-- SAĞ SÜTUN: ÜRÜN BİLGİLERİ + ALTINDA HESAPLAMA ALANI -->
+      <div class="urun-right-stack">
+        <section class="urun-details-box" aria-label="Ürün Bilgileri">
+          <div class="urun-meta-top">
+            <span class="urun-code-badge" id="p-code-badge">KOD</span>
+            <span class="urun-tag-pill" id="p-promo-pill" style="display: none;">İndirimli Ürün</span>
+          </div>
+
+          <h1 class="urun-title" id="p-title">Model Yükleniyor...</h1>
+
+          <div class="urun-price-box">
+            <span class="urun-old-unit-price" id="p-old-unit-price" style="display: none;"></span>
+            <span class="urun-unit-price" id="p-unit-price">0 TL</span>
+            <span class="urun-unit-note" id="p-unit-note">Özel ölçü birim fiyatı</span>
+          </div>
+
+          <div id="color-block" style="display: none;">
+            <span class="urun-section-label">Renk Seçimi</span>
+            <div class="urun-colors" id="p-colors"></div>
+          </div>
+        </section>
+
+        <section class="urun-calc-section" aria-label="Özel Ölçü Hesaplama">
+          <div class="urun-calc-head">
+            <h2>Özel Ölçü Hesaplama</h2>
+            <button type="button" id="clear-calc-btn" class="clear-calc-btn">Temizle</button>
+          </div>
+
+          <!-- m² Modelleri: Plise / Zebra / Stor -->
+          <div class="calc-fields-2" id="m2-inputs">
+            <div class="calc-field">
+              <label for="in-en">En (cm)</label>
+              <input type="number" id="in-en" min="10" step="1" placeholder="Örn: 120" />
+            </div>
+            <div class="calc-field">
+              <label for="in-boy">Boy (cm)</label>
+              <input type="number" id="in-boy" min="10" step="1" placeholder="Örn: 150" />
+            </div>
+          </div>
+
+          <!-- Metre Modelleri: En + Boy (maks 300 cm) + Pile -->
+          <div class="calc-fields-3" id="meter-inputs" style="display: none;">
+            <div class="calc-field">
+              <label for="in-kasa-en">En (cm)</label>
+              <input type="number" id="in-kasa-en" min="20" step="1" placeholder="Örn: 200" />
+            </div>
+            <div class="calc-field">
+              <label for="in-oda-boy">Boy (maks. 300 cm)</label>
+              <input type="number" id="in-oda-boy" min="10" max="300" step="1" placeholder="Örn: 250" />
+            </div>
+            <div class="calc-field">
+              <label for="in-pile">Pile Sıklığı</label>
+              <select id="in-pile">
+                <option value="2">1'e 2 (Az Pile)</option>
+                <option value="2.5">1'e 2.5 (Orta Pile)</option>
+                <option value="3" selected>1'e 3 (Sık Pile)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="boy-error-msg" class="calc-inline-error">Boy ölçüsü en fazla 300 cm olabilir.</div>
+
+          <div class="calc-action-row" style="margin-top: 14px;">
+            <button type="button" id="add-measure-btn" class="add-measure-btn">+ Bu Ölçüyü Listeye Ekle</button>
+          </div>
+
+          <div id="measure-list-box" class="measure-list-box" style="display: none; margin-top: 12px;">
+            <div class="measure-list-title">
+              <span>Eklenen Pencereler (<span id="measure-count">0</span>)</span>
+              <span id="measure-grand-total">0 TL</span>
+            </div>
+            <div id="measure-items"></div>
+          </div>
+
+          <div class="calc-summary-card">
+            <div class="calc-result-row">
+              <span id="calc-summary-label">Hesaplanan Alan</span>
+              <strong id="calc-summary-val">0.00 m²</strong>
+            </div>
+
+            <div class="calc-total">
+              <span>Tahmini Tutar</span>
+              <span id="calc-total-price">0 TL</span>
+            </div>
+
+            <a id="wa-send-btn" class="wa-order-btn" href="#" target="_blank" rel="noopener noreferrer">
+              Bu Ölçü ve Model ile WhatsApp'tan Sor
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="urun-bottom-accordions">
+      <details class="urun-accordion" id="p-desc-accordion" open>
+        <summary>Ürün Açıklaması ve Özellikler</summary>
+        <div class="urun-accordion-body" id="p-desc"></div>
+      </details>
+
+      <details class="urun-accordion" id="measure-guide-accordion">
+        <summary>Ölçü Nasıl Alınır?</summary>
+        <div class="urun-accordion-body">
+          <p style="margin-bottom: 8px;">
+            <strong>Plise, Zebra ve Stor Perdeler:</strong> Pencere genişliğini (cm) ve yüksekliğini (cm) girin; hesaplama <strong>m²</strong> üzerinden yapılır.
+          </p>
+          <p style="margin-bottom: 8px;">
+            <strong>Tül, Fon ve Blackout Perdeler:</strong> Kumaş boyu en fazla <strong>300 cm</strong>'dir; dikim boyunu (örneğin <strong>250 cm</strong>) ve korniş genişliğini (cm) girip pile oranını seçin.
+          </p>
+          <p style="margin: 0;">
+            <strong>Not:</strong> Ekrandaki tutar tahmini ön bilgidir; kesim öncesi ölçü ve renk teyidi birlikte netleştirilir.
+          </p>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <div id="lightbox-modal" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Büyütülmüş Ürün Görseli">
+    <button type="button" id="lightbox-close-btn" class="lightbox-close" aria-label="Görseli kapat">×</button>
+    <div class="lightbox-panel">
+      <div class="lightbox-img-frame">
+        <button type="button" id="lightbox-prev-btn" class="lightbox-nav-btn lightbox-prev" aria-label="Önceki görsel">‹</button>
+        <img id="lightbox-img" src="" alt="Büyütülmüş perde görseli" />
+        <button type="button" id="lightbox-next-btn" class="lightbox-nav-btn lightbox-next" aria-label="Sonraki görsel">›</button>
+      </div>
+      <div class="lightbox-caption" id="lightbox-caption"></div>
+      <div class="lightbox-thumbs" id="lightbox-thumbs"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Dekor PERDE</h4>
+          <p>Özel ölçü plise, zebra, stor, tül, fon ve blackout perdeler için sade ve güvenilir online vitrin.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Kategoriler</h4>
+          <a href="kategori.html?tur=plise">Plise Perde</a>
+          <a href="kategori.html?tur=zebra">Zebra Perde</a>
+          <a href="kategori.html?tur=stor">Stor Perde</a>
+          <a href="kategori.html?tur=tul">Tül Perde</a>
+          <a href="kategori.html?tur=fon">Fon Perde</a>
+          <a href="kategori.html?tur=blackout">Blackout</a>
+          <a href="referanslar.html">Referanslar</a>
+        </div>
+        <div class="footer-col">
+          <h4>İletişim &amp; Bilgi</h4>
+          <a href="https://wa.me/905444049181" target="_blank" rel="noopener noreferrer">WhatsApp İletişim</a>
+          <p>Tahmini fiyatlar ölçü ve kumaş teyidi ile kesinleşir.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Dekor Perde</span>
+        <span>Özel dikim perde kataloğu</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="store.js"></script>
+  <script>
+    const WA_PHONE = "905444049181";
+    const MAX_METER_BOY_CM = 300;
+    const CAT_NAMES = {
+      plise: "Plise Perde",
+      zebra: "Zebra Perde",
+      stor: "Stor Perde",
+      tul: "Tül Perde",
+      fon: "Fon Perde",
+      blackout: "Blackout Perde"
+    };
+    const M2_TYPES = new Set(["plise", "zebra", "stor"]);
+
+    const params = new URLSearchParams(window.location.search);
+    const reqId = (params.get("id") || "").trim().toUpperCase();
+
+    let product = null;
+    let isMeter = false;
+    let selectedColor = "";
+    let savedMeasures = [];
+    let galleryPhotos = [];
+    let activePhotoIdx = 0;
+
+    const m2Inputs = document.getElementById("m2-inputs");
+    const meterInputs = document.getElementById("meter-inputs");
+    const odaBoyInput = document.getElementById("in-oda-boy");
+    const boyErrorMsg = document.getElementById("boy-error-msg");
+    const pileSelect = document.getElementById("in-pile");
+    const lightboxEl = document.getElementById("lightbox-modal");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxCaption = document.getElementById("lightbox-caption");
+    const lightboxThumbs = document.getElementById("lightbox-thumbs");
+    const lightboxPrevBtn = document.getElementById("lightbox-prev-btn");
+    const lightboxNextBtn = document.getElementById("lightbox-next-btn");
+
+    function esc(val) {
+      if (window.PerdeStore && typeof PerdeStore.escapeHtml === "function") {
+        return PerdeStore.escapeHtml(String(val ?? ""));
+      }
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getPriceInfo(item) {
+      const normal = Number(item?.birim_fiyat || 0);
+      const promo = Number(item?.indirim_fiyat || 0);
+      const hasDiscount = promo > 0 && normal > 0 && promo < normal;
+      const pct = hasDiscount ? Math.round(((normal - promo) / normal) * 100) : 0;
+      return {
+        normal,
+        promo,
+        hasDiscount,
+        pct,
+        effectiveUnitPrice: hasDiscount ? promo : normal
+      };
+    }
+
+    function getCornerRozet(item) {
+      const direct = String(item?.rozet || "").trim();
+      if (direct) return direct;
+      const desc = String(item?.aciklama || "");
+      const match = desc.match(/\[(?:rozet|etiket)\s*:\s*([^\]]+)\]/i);
+      return match && match[1].trim() ? match[1].trim() : "";
+    }
+
+    function setMainPhoto(src, idx) {
+      const mainImg = document.getElementById("main-product-img");
+      const thumbsEl = document.getElementById("product-thumbs");
+      if (!src) {
+        mainImg.style.display = "none";
+        return;
+      }
+      activePhotoIdx = idx;
+      mainImg.src = src;
+      mainImg.style.display = "block";
+      thumbsEl.querySelectorAll(".urun-thumb-btn").forEach((btn, i) => {
+        btn.classList.toggle("active", i === idx);
+      });
+    }
+
+    function openLightbox(idx = activePhotoIdx) {
+      if (!galleryPhotos.length) return;
+      activePhotoIdx = ((idx % galleryPhotos.length) + galleryPhotos.length) % galleryPhotos.length;
+      const currentSrc = galleryPhotos[activePhotoIdx];
+      lightboxImg.src = currentSrc;
+      lightboxImg.alt = `${product?.ad || "Perde"} - Görsel ${activePhotoIdx + 1}`;
+      lightboxCaption.textContent = `${product?.kod || ""} • ${product?.ad || ""} (${activePhotoIdx + 1} / ${galleryPhotos.length})`;
+
+      const showNav = galleryPhotos.length > 1;
+      lightboxPrevBtn.style.display = showNav ? "inline-flex" : "none";
+      lightboxNextBtn.style.display = showNav ? "inline-flex" : "none";
+
+      if (showNav) {
+        lightboxThumbs.innerHTML = galleryPhotos.map((src, i) => `
+          <button type="button" class="lightbox-thumb ${i === activePhotoIdx ? "active" : ""}" aria-label="Görsel ${i + 1}">
+            <img src="${esc(src)}" alt="Önizleme ${i + 1}" />
+          </button>
+        `).join("");
+        lightboxThumbs.querySelectorAll(".lightbox-thumb").forEach((btn, i) => {
+          btn.addEventListener("click", () => {
+            setMainPhoto(galleryPhotos[i], i);
+            openLightbox(i);
+          });
+        });
+      } else {
+        lightboxThumbs.innerHTML = "";
+      }
+
+      lightboxEl.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      lightboxEl.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("main-img-trigger").addEventListener("click", () => {
+      if (galleryPhotos[activePhotoIdx]) {
+        openLightbox(activePhotoIdx);
+      }
+    });
+    document.getElementById("lightbox-close-btn").addEventListener("click", closeLightbox);
+    lightboxEl.addEventListener("click", (e) => {
+      if (e.target === lightboxEl) closeLightbox();
+    });
+    lightboxPrevBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const nextIdx = activePhotoIdx - 1;
+      setMainPhoto(galleryPhotos[((nextIdx % galleryPhotos.length) + galleryPhotos.length) % galleryPhotos.length], nextIdx);
+      openLightbox(nextIdx);
+    });
+    lightboxNextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const nextIdx = activePhotoIdx + 1;
+      setMainPhoto(galleryPhotos[nextIdx % galleryPhotos.length], nextIdx);
+      openLightbox(nextIdx);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!lightboxEl.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft" && galleryPhotos.length > 1) {
+        const nextIdx = activePhotoIdx - 1;
+        setMainPhoto(galleryPhotos[((nextIdx % galleryPhotos.length) + galleryPhotos.length) % galleryPhotos.length], nextIdx);
+        openLightbox(nextIdx);
+      }
+      if (e.key === "ArrowRight" && galleryPhotos.length > 1) {
+        const nextIdx = activePhotoIdx + 1;
+        setMainPhoto(galleryPhotos[nextIdx % galleryPhotos.length], nextIdx);
+        openLightbox(nextIdx);
+      }
+    });
+
+    function getCurrentCalcData() {
+      if (!product) return null;
+      const unitPrice = getPriceInfo(product).effectiveUnitPrice;
+
+      if (isMeter) {
+        const rawKasa = document.getElementById("in-kasa-en").value.trim();
+        const rawBoy = odaBoyInput.value.trim();
+        const kasaCm = Number(rawKasa);
+        const boyCm = Number(rawBoy);
+        const pile = Number(pileSelect.value) || Number(product.varsayilan_pile) || 3;
+
+        const hasOverBoy = rawBoy !== "" && !isNaN(boyCm) && boyCm > MAX_METER_BOY_CM;
+        odaBoyInput.classList.toggle("input-error", hasOverBoy);
+        boyErrorMsg.style.display = hasOverBoy ? "block" : "none";
+
+        const boyValid = rawBoy === "" || (!isNaN(boyCm) && boyCm > 0 && boyCm <= MAX_METER_BOY_CM);
+        if (!rawKasa || isNaN(kasaCm) || kasaCm <= 0 || !boyValid) {
+          return {
+            valid: false,
+            summaryText: "0.00 m",
+            detailLine: hasOverBoy
+              ? `Boy ${boyCm} cm (${MAX_METER_BOY_CM} cm sınırını aşıyor)`
+              : "En ölçüsü girilmedi",
+            total: 0
+          };
+        }
+
+        const metre = Number(((kasaCm / 100) * pile).toFixed(2));
+        const total = Math.round(metre * unitPrice);
+        const boyInfo = rawBoy ? `Boy ${boyCm} cm` : "Boy belirtilmedi (maks. 300 cm)";
+        return {
+          valid: true,
+          summaryText: `${metre.toFixed(2)} m (${pile}x pile)`,
+          detailLine: `En ${kasaCm} cm, ${boyInfo}, Pile 1'e ${pile} → ${metre.toFixed(2)} m`,
+          total
+        };
+      }
+
+      const rawEn = document.getElementById("in-en").value.trim();
+      const rawBoy = document.getElementById("in-boy").value.trim();
+      const enCm = Number(rawEn);
+      const boyCm = Number(rawBoy);
+      const minArea = Number(product.min_m2) > 0 ? Number(product.min_m2) : 0;
+
+      if (!rawEn || isNaN(enCm) || enCm <= 0 || !rawBoy || isNaN(boyCm) || boyCm <= 0) {
+        return {
+          valid: false,
+          summaryText: "0.00 m²",
+          detailLine: "En ve boy ölçüsü girilmedi",
+          total: 0
+        };
+      }
+
+      const rawM2 = (enCm / 100) * (boyCm / 100);
+      const billedM2 = Number(Math.max(rawM2, minArea).toFixed(2));
+      const total = Math.round(billedM2 * unitPrice);
+      const minNote = minArea > 0 && rawM2 < minArea ? ` (Min. ${minArea} m² uygulandı)` : "";
+
+      return {
+        valid: true,
+        summaryText: `${billedM2.toFixed(2)} m²`,
+        detailLine: `En ${enCm} cm × Boy ${boyCm} cm (${billedM2.toFixed(2)} m²${minNote})`,
+        total
+      };
+    }
+
+    function renderSavedMeasures() {
+      const box = document.getElementById("measure-list-box");
+      const itemsEl = document.getElementById("measure-items");
+      const countEl = document.getElementById("measure-count");
+      const grandEl = document.getElementById("measure-grand-total");
+
+      if (savedMeasures.length === 0) {
+        box.style.display = "none";
+        itemsEl.innerHTML = "";
+        countEl.textContent = "0";
+        grandEl.textContent = "0 TL";
+        return;
+      }
+
+      const grandTotal = savedMeasures.reduce((acc, item) => acc + item.total, 0);
+      box.style.display = "block";
+      countEl.textContent = String(savedMeasures.length);
+      grandEl.textContent = `${grandTotal.toLocaleString("tr-TR")} TL`;
+
+      itemsEl.innerHTML = savedMeasures.map((m, idx) => `
+        <div class="measure-item">
+          <div class="measure-item-meta">
+            <span>${idx + 1}. Pencere • ${esc(m.detailLine)}</span>
+            ${m.color ? `<span class="measure-item-sub">Renk: ${esc(m.color)}</span>` : ""}
+          </div>
+          <div class="measure-item-right">
+            <span>${m.total.toLocaleString("tr-TR")} TL</span>
+            <button type="button" class="remove-measure-btn" data-index="${idx}">Sil</button>
+          </div>
+        </div>
+      `).join("");
+
+      itemsEl.querySelectorAll(".remove-measure-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.index);
+          savedMeasures.splice(idx, 1);
+          renderSavedMeasures();
+          recalculate();
+        });
+      });
+    }
+
+    function recalculate() {
+      if (!product) return;
+      const current = getCurrentCalcData();
+      if (!current) return;
+
+      document.getElementById("calc-summary-val").textContent = current.summaryText;
+
+      const hasCart = savedMeasures.length > 0;
+      const grandTotal = hasCart
+        ? savedMeasures.reduce((acc, item) => acc + item.total, 0)
+        : current.total;
+
+      const totalLabelEl = document.querySelector(".calc-total span:first-child");
+      if (totalLabelEl) {
+        totalLabelEl.textContent = hasCart
+          ? `Toplam Tahmini Tutar (${savedMeasures.length} Pencere)`
+          : "Tahmini Tutar";
+      }
+
+      document.getElementById("calc-total-price").textContent =
+        `${grandTotal.toLocaleString("tr-TR")} TL`;
+
+      const priceInfo = getPriceInfo(product);
+      const birim = isMeter ? "TL/m" : "TL/m²";
+      const priceNote = priceInfo.hasDiscount
+        ? `İndirimli ${priceInfo.promo.toLocaleString("tr-TR")} ${birim} (Liste: ${priceInfo.normal.toLocaleString("tr-TR")} ${birim})`
+        : `${priceInfo.normal.toLocaleString("tr-TR")} ${birim}`;
+
+      const waBtn = document.getElementById("wa-send-btn");
+      const nl = String.fromCharCode(10);
+      let msgLines;
+
+      if (hasCart) {
+        msgLines = [
+          `Merhaba, şu perde modeli için ${savedMeasures.length} pencere ölçüsü ile fiyat bilgisi almak istiyorum:`,
+          `• Model: ${product.kod} - ${product.ad}`,
+          `• Birim Fiyat: ${priceNote}`,
+          ...savedMeasures.map((m, i) =>
+            `  ${i + 1}) ${m.detailLine}${m.color ? ` [Renk: ${m.color}]` : ""} → ~${m.total.toLocaleString("tr-TR")} TL`
+          ),
+          `• Genel Toplam (${savedMeasures.length} Pencere): ~${grandTotal.toLocaleString("tr-TR")} TL`
+        ];
+        waBtn.textContent = `${savedMeasures.length} Pencere Ölçüsü ile WhatsApp'tan Sor`;
+      } else {
+        msgLines = [
+          "Merhaba, şu perde modeli için ölçü ve fiyat bilgisi almak istiyorum:",
+          `• Model: ${product.kod} - ${product.ad}`,
+          `• Birim Fiyat: ${priceNote}`,
+          selectedColor ? `• Renk: ${selectedColor}` : null,
+          `• ${current.detailLine}`,
+          `• Tahmini Tutar: ~${current.total.toLocaleString("tr-TR")} TL`
+        ].filter(Boolean);
+        waBtn.textContent = "Bu Ölçü ve Model ile WhatsApp'tan Sor";
+      }
+
+      waBtn.href = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(msgLines.join(nl))}`;
+    }
+
+    document.getElementById("add-measure-btn").addEventListener("click", () => {
+      const current = getCurrentCalcData();
+      if (!current || !current.valid) {
+        if (isMeter) {
+          const boyVal = Number(odaBoyInput.value.trim());
+          if (odaBoyInput.value.trim() !== "" && !isNaN(boyVal) && boyVal > MAX_METER_BOY_CM) {
+            alert(`Boy ölçüsü en fazla ${MAX_METER_BOY_CM} cm olabilir.`);
+            return;
+          }
+          alert("Lütfen geçerli bir en ölçüsü girin.");
+        } else {
+          alert("Lütfen geçerli bir en ve boy ölçüsü girin.");
+        }
+        return;
+      }
+      savedMeasures.push({
+        detailLine: current.detailLine,
+        total: current.total,
+        color: selectedColor
+      });
+
+      if (isMeter) {
+        document.getElementById("in-kasa-en").value = "";
+        odaBoyInput.value = "";
+        document.getElementById("in-kasa-en").focus();
+      } else {
+        document.getElementById("in-en").value = "";
+        document.getElementById("in-boy").value = "";
+        document.getElementById("in-en").focus();
+      }
+
+      renderSavedMeasures();
+      recalculate();
+    });
+
+    document.getElementById("clear-calc-btn").addEventListener("click", () => {
+      if (isMeter) {
+        const kasaEl = document.getElementById("in-kasa-en");
+        kasaEl.value = "";
+        odaBoyInput.value = "";
+        kasaEl.focus();
+      } else {
+        const enEl = document.getElementById("in-en");
+        const boyEl = document.getElementById("in-boy");
+        enEl.value = "";
+        boyEl.value = "";
+        enEl.focus();
+      }
+      recalculate();
+    });
+
+    ["in-en", "in-boy", "in-kasa-en", "in-oda-boy", "in-pile"].forEach(id => {
+      document.getElementById(id).addEventListener("input", recalculate);
+      document.getElementById(id).addEventListener("change", recalculate);
+    });
+
+    (async function initProduct() {
+      let allProducts = [];
+      try {
+        if (!window.PerdeStore || typeof PerdeStore.getAllAsync !== "function") {
+          throw new Error("PerdeStore bulunamadı.");
+        }
+        allProducts = await PerdeStore.getAllAsync();
+      } catch (err) {
+        console.error("Ürün verisi çekme hatası:", err);
+      }
+
+      product =
+        allProducts.find(
+          p =>
+            String(p.id || "").trim().toUpperCase() === reqId ||
+            String(p.kod || "").trim().toUpperCase() === reqId
+        ) ||
+        (!reqId ? allProducts[0] : null) || {
+          id: reqId || "ZB-14",
+          kod: reqId || "ZB-14",
+          tur: "zebra",
+          ad: reqId ? "Model Bulunamadı" : "Krem Dokulu Zebra Perde",
+          birim_fiyat: 950,
+          indirim_fiyat: null,
+          rozet: "",
+          min_m2: 1,
+          varsayilan_pile: 3,
+          renkler: ["krem", "beyaz"],
+          fotolar: ["images/cat-zebra.jpg"],
+          aciklama: reqId
+            ? "Aradığınız model kayıtlarda bulunamadı veya kaldırılmış olabilir."
+            : "Özel ölçü dikim perde modeli."
+        };
+
+      const turNorm = (product.tur || "zebra").trim().toLowerCase();
+      isMeter = !M2_TYPES.has(turNorm);
+      const unitText = isMeter ? "TL / m" : "TL / m²";
+      const catLabel = CAT_NAMES[turNorm] || "Perde";
+      const priceInfo = getPriceInfo(product);
+      const rozetText = getCornerRozet(product);
+
+      document.title = `${product.kod} • ${product.ad} | Dekor Perde`;
+      document.getElementById("bc-cat-link").href = `kategori.html?tur=${encodeURIComponent(turNorm)}`;
+      document.getElementById("bc-cat-link").textContent = catLabel;
+      document.getElementById("bc-product-code").textContent = product.kod;
+
+      document.getElementById("p-code-badge").textContent = `${catLabel} • ${product.kod}`;
+      document.getElementById("p-title").textContent = product.ad;
+
+      const unitPriceEl = document.getElementById("p-unit-price");
+      const oldUnitPriceEl = document.getElementById("p-old-unit-price");
+      const discountBadgeEl = document.getElementById("p-discount-badge");
+      const promoPillEl = document.getElementById("p-promo-pill");
+      const cornerRozetEl = document.getElementById("p-corner-rozet");
+      const unitNoteEl = document.getElementById("p-unit-note");
+
+      unitNoteEl.textContent = isMeter
+        ? "Metre birim fiyatı (boy maks. 300 cm)"
+        : "m² birim fiyatı";
+
+      if (priceInfo.hasDiscount) {
+        oldUnitPriceEl.textContent = `${priceInfo.normal.toLocaleString("tr-TR")} ${unitText}`;
+        oldUnitPriceEl.style.display = "inline";
+        unitPriceEl.textContent = `${priceInfo.promo.toLocaleString("tr-TR")} ${unitText}`;
+        unitPriceEl.classList.add("is-promo");
+
+        const badgeLabel = priceInfo.pct > 0 ? `%${priceInfo.pct} İndirim` : "İndirim";
+        discountBadgeEl.textContent = badgeLabel;
+        discountBadgeEl.style.display = "inline-block";
+        promoPillEl.textContent = badgeLabel;
+        promoPillEl.style.display = "inline-block";
+      } else {
+        oldUnitPriceEl.style.display = "none";
+        unitPriceEl.textContent = `${priceInfo.normal.toLocaleString("tr-TR")} ${unitText}`;
+        unitPriceEl.classList.remove("is-promo");
+        discountBadgeEl.style.display = "none";
+        promoPillEl.style.display = "none";
+      }
+
+      if (rozetText) {
+        cornerRozetEl.textContent = rozetText;
+        cornerRozetEl.style.display = "inline-block";
+      } else {
+        cornerRozetEl.style.display = "none";
+      }
+
+      const descText = (product.aciklama || "").trim();
+      const descAccordion = document.getElementById("p-desc-accordion");
+      if (descText) {
+        document.getElementById("p-desc").textContent = descText;
+        descAccordion.style.display = "block";
+      } else {
+        descAccordion.style.display = "none";
+      }
+
+      galleryPhotos = (product.fotolar && product.fotolar.length)
+        ? product.fotolar
+        : [`images/cat-${turNorm}.jpg`];
+
+      const thumbsEl = document.getElementById("product-thumbs");
+      setMainPhoto(galleryPhotos[0], 0);
+
+      if (galleryPhotos.length > 1) {
+        thumbsEl.innerHTML = galleryPhotos.map((src, idx) => `
+          <button type="button" class="urun-thumb-btn ${idx === 0 ? "active" : ""}" aria-label="Görsel ${idx + 1}">
+            <img src="${esc(src)}" alt="${esc(product.ad)} görsel ${idx + 1}" onerror="this.parentElement.style.display='none'" />
+          </button>
+        `).join("");
+        thumbsEl.querySelectorAll(".urun-thumb-btn").forEach((btn, idx) => {
+          btn.addEventListener("click", () => setMainPhoto(galleryPhotos[idx], idx));
+        });
+      } else {
+        thumbsEl.innerHTML = "";
+      }
+
+      selectedColor = (product.renkler && product.renkler[0]) || "";
+      const colors = product.renkler || [];
+      if (colors.length > 0) {
+        document.getElementById("color-block").style.display = "block";
+        const colorsEl = document.getElementById("p-colors");
+        colorsEl.innerHTML = colors.map((c, i) => `
+          <button type="button" class="urun-color-chip ${i === 0 ? "active" : ""}" data-color="${esc(c)}">${esc(c)}</button>
+        `).join("");
+        colorsEl.querySelectorAll(".urun-color-chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            colorsEl.querySelectorAll(".urun-color-chip").forEach(el => el.classList.remove("active"));
+            chip.classList.add("active");
+            selectedColor = chip.dataset.color;
+            recalculate();
+          });
+        });
+      }
+
+      if (isMeter) {
+        m2Inputs.style.display = "none";
+        meterInputs.style.display = "grid";
+        if (product.varsayilan_pile && pileSelect.querySelector(`option[value="${product.varsayilan_pile}"]`)) {
+          pileSelect.value = String(product.varsayilan_pile);
+        }
+        document.getElementById("calc-summary-label").textContent = "Hesaplanan Metre";
+      } else {
+        m2Inputs.style.display = "grid";
+        meterInputs.style.display = "none";
+        document.getElementById("calc-summary-label").textContent = "Hesaplanan Alan";
+      }
+
+      recalculate();
+    })();
+  </script>
+</body>
+</html>

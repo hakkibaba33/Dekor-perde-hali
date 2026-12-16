@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Müşteri Referansları | Dekor Perde</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="urun.css" />
+  <style>
+    .ref-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .ref-filter-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border, #e2dbd2);
+      background: #fff;
+      color: var(--ink, #1f2421);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .ref-filter-btn:hover {
+      border-color: var(--accent, #7a5c43);
+    }
+    .ref-filter-btn.active {
+      background: var(--accent, #7a5c43);
+      border-color: var(--accent, #7a5c43);
+      color: #fff;
+    }
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 28px 22px;
+      margin-bottom: 48px;
+    }
+    .ref-card {
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .ref-img-box {
+      aspect-ratio: 4 / 5;
+      background: #f3efe9;
+      border: 1px solid var(--border, #e2dbd2);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(31, 36, 33, 0.04);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .ref-card:hover .ref-img-box {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(31, 36, 33, 0.09);
+    }
+    .ref-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .ref-card:hover .ref-img-box img {
+      transform: scale(1.03);
+    }
+    .ref-body {
+      padding: 0 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ref-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f3ece4;
+      color: var(--accent-dark, #5c432f);
+    }
+    .ref-title {
+      margin: 2px 0 0;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--ink, #1f2421);
+    }
+    .ref-meta {
+      font-size: 0.82rem;
+      color: var(--muted, #5f6660);
+    }
+    .ref-note {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted, #5f6660);
+      line-height: 1.5;
+    }
+    .ref-submit-card {
+      background: #fff;
+      border: 1px solid var(--border, #e2dbd2);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(31, 36, 33, 0.04);
+    }
+    .ref-submit-head {
+      margin-bottom: 18px;
+    }
+    .ref-submit-head h2 {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+      color: var(--ink, #1f2421);
+    }
+    .ref-submit-head p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted, #5f6660);
+    }
+    .ref-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .ref-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .ref-field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink, #1f2421);
+    }
+    .ref-input,
+    .ref-select,
+    .ref-textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid var(--border, #d8d0c5);
+      border-radius: 10px;
+      background: #fcfbf9;
+      color: var(--ink, #1f2421);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    .ref-textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+    .ref-preview-box {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border: 1px solid var(--border, #e2dbd2);
+      border-radius: 12px;
+      background: #faf8f4;
+    }
+    .ref-preview-box img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+    .ref-preview-name {
+      font-size: 0.85rem;
+      color: var(--muted, #5f6660);
+      word-break: break-word;
+    }
+    .ref-status-msg {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--accent-dark, #5c432f);
+    }
+    .ref-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 21, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .ref-modal.open {
+      display: flex;
+    }
+    .ref-modal-box {
+      max-width: 760px;
+      width: 100%;
+      background: #fff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.3);
+    }
+    .ref-modal-box img {
+      width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      background: #171a18;
+      display: block;
+    }
+    .ref-modal-foot {
+      padding: 18px 22px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .ref-close-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border, #dcd4c9);
+      background: #faf8f5;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    @media (max-width: 640px) {
+      .ref-form-grid {
+        grid-template-columns: 1fr;
+      }
+      .ref-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-info">
+    <div class="container top-info-inner">
+      <span>Özel ölçü dikim • Atölyeden doğrudan evinize</span>
+      <span>Müşterilerimizden gerçek uygulama fotoğrafları</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        Dekor PERDE
+        <span>Özel Dikim &amp; Katalog</span>
+      </a>
+      <nav class="nav-links" aria-label="Ana Menü">
+        <a href="kategori.html?tur=plise">Plise Perde</a>
+        <a href="kategori.html?tur=zebra">Zebra Perde</a>
+        <a href="kategori.html?tur=stor">Stor Perde</a>
+        <a href="kategori.html?tur=tul">Tül Perde</a>
+        <a href="kategori.html?tur=fon">Fon Perde</a>
+        <a href="kategori.html?tur=blackout">Blackout</a>
+        <a href="referanslar.html">Referanslar</a>
+        <a class="btn btn-wa" href="https://wa.me/905444049181" target="_blank" rel="noopener noreferrer">
+          WhatsApp
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container ref-wrap">
+    <div class="ref-top">
+      <div class="ref-header">
+        <h1>Müşteri Referansları</h1>
+        <p>Atölyemizde dikilip müşterilerimizin evlerinde uygulanan perde fotoğrafları ve yorumları.</p>
+      </div>
+      <a href="#yorum-gonder" class="btn btn-secondary">Fotoğraf &amp; Yorum Gönder</a>
+    </div>
+
+    <div class="ref-filters" id="ref-filters">
+      <button type="button" class="ref-filter-btn active" data-tur="all">Tümü</button>
+      <button type="button" class="ref-filter-btn" data-tur="plise">Plise Perde</button>
+      <button type="button" class="ref-filter-btn" data-tur="zebra">Zebra Perde</button>
+      <button type="button" class="ref-filter-btn" data-tur="stor">Stor Perde</button>
+      <button type="button" class="ref-filter-btn" data-tur="tul">Tül Perde</button>
+      <button type="button" class="ref-filter-btn" data-tur="fon">Fon Perde</button>
+      <button type="button" class="ref-filter-btn" data-tur="blackout">Blackout</button>
+    </div>
+
+    <div class="ref-grid" id="ref-grid"></div>
+
+    <section id="yorum-gonder" class="ref-submit-card">
+      <div class="ref-submit-head">
+        <h2>Evinizdeki Uygulamayı Paylaşın</h2>
+        <p>Aldığınız perdenin fotoğrafını ve kısa yorumunuzu bırakın; incelemenin ardından galeride yer alalım.</p>
+      </div>
+
+      <form id="customer-ref-form">
+        <div class="ref-form-grid">
+          <div class="ref-field" style="margin-bottom:0;">
+            <label for="c-isim">Ad Soyad / Semt</label>
+            <input type="text" id="c-isim" class="ref-input" placeholder="Örn: Ayşe K. • Gönen" required />
+          </div>
+          <div class="ref-field" style="margin-bottom:0;">
+            <label for="c-tur">Perde Türü</label>
+            <select id="c-tur" class="ref-select">
+              <option value="zebra">Zebra Perde</option>
+              <option value="plise">Plise Perde</option>
+              <option value="stor">Stor Perde</option>
+              <option value="tul">Tül Perde</option>
+              <option value="fon">Fon Perde</option>
+              <option value="blackout">Blackout Perde</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ref-field">
+          <label for="c-foto">Uygulama Fotoğrafı</label>
+          <input type="file" id="c-foto" class="ref-input" accept="image/*" required />
+          <div class="ref-preview-box" id="c-foto-preview-box">
+            <img id="c-foto-preview-img" src="" alt="Seçilen fotoğraf önizlemesi" />
+            <span class="ref-preview-name" id="c-foto-preview-name"></span>
+          </div>
+        </div>
+
+        <div class="ref-field">
+          <label for="c-yorum">Yorumunuz &amp; Ölçü Notu</label>
+          <textarea id="c-yorum" class="ref-textarea" placeholder="Kumaş dokusu, dikim kalitesi veya pencere ölçünüz hakkında görüşünüz..." required></textarea>
+        </div>
+
+        <button type="submit" id="c-submit-btn" class="btn btn-primary">Gönderimi Hazırla / İlet</button>
+        <div id="c-status" class="ref-status-msg" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+
+  <div class="ref-modal" id="ref-modal" role="dialog" aria-modal="true">
+    <div class="ref-modal-box">
+      <img id="ref-modal-img" src="" alt="Referans görseli" />
+      <div class="ref-modal-foot">
+        <div>
+          <strong id="ref-modal-title" style="font-size: 1.08rem; display: block;"></strong>
+          <span id="ref-modal-meta" class="ref-meta"></span>
+          <p id="ref-modal-note" class="ref-note"></p>
+        </div>
+        <button type="button" class="ref-close-btn" id="ref-modal-close">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Dekor PERDE</h4>
+          <p>Özel ölçü plise, zebra, stor, tül, fon ve blackout perdeler için sade ve güvenilir online vitrin.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Kategoriler</h4>
+          <a href="kategori.html?tur=plise">Plise Perde</a>
+          <a href="kategori.html?tur=zebra">Zebra Perde</a>
+          <a href="kategori.html?tur=stor">Stor Perde</a>
+          <a href="kategori.html?tur=tul">Tül Perde</a>
+          <a href="kategori.html?tur=fon">Fon Perde</a>
+          <a href="kategori.html?tur=blackout">Blackout</a>
+          <a href="referanslar.html">Referanslar</a>
+        </div>
+        <div class="footer-col">
+          <h4>İletişim &amp; Bilgi</h4>
+          <a href="https://wa.me/905444049181" target="_blank" rel="noopener noreferrer">WhatsApp İletişim</a>
+          <p>Tahmini fiyatlar ölçü ve kumaş teyidi ile kesinleşir.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Dekor Perde</span>
+        <span>Özel dikim perde kataloğu</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="store.js"></script>
+  <script>
+    const TUR_ADLARI = {
+      plise: "Plise Perde",
+      zebra: "Zebra Perde",
+      stor: "Stor Perde",
+      tul: "Tül Perde",
+      fon: "Fon Perde",
+      blackout: "Blackout Perde"
+    };
+
+    let currentTur = "all";
+    let allRefs = [];
+
+    const modal = document.getElementById("ref-modal");
+    const modalImg = document.getElementById("ref-modal-img");
+    const modalTitle = document.getElementById("ref-modal-title");
+    const modalMeta = document.getElementById("ref-modal-meta");
+    const modalNote = document.getElementById("ref-modal-note");
+
+    const fotoInput = document.getElementById("c-foto");
+    const previewBox = document.getElementById("c-foto-preview-box");
+    const previewImg = document.getElementById("c-foto-preview-img");
+    const previewName = document.getElementById("c-foto-preview-name");
+
+    function esc(val) {
+      if (window.PerdeStore && typeof PerdeStore.escapeHtml === "function") {
+        return PerdeStore.escapeHtml(String(val ?? ""));
+      }
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function openModal(item) {
+      modalImg.src = item.foto || "";
+      modalTitle.textContent = item.baslik || "";
+      modalMeta.textContent = `${TUR_ADLARI[item.tur] || item.tur || ""}${item.konum ? " • " + item.konum : ""}`;
+      modalNote.textContent = item.not || item.yorum || "";
+      modal.classList.add("open");
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+    }
+
+    document.getElementById("ref-modal-close").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) {
+        closeModal();
+      }
+    });
+
+    fotoInput.addEventListener("change", () => {
+      const file = fotoInput.files && fotoInput.files[0];
+      if (!file) {
+        previewBox.style.display = "none";
+        previewImg.src = "";
+        previewName.textContent = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        previewImg.src = reader.result;
+        previewName.textContent = file.name;
+        previewBox.style.display = "flex";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function renderRefs() {
+      const grid = document.getElementById("ref-grid");
+      const list = currentTur === "all"
+        ? allRefs
+        : allRefs.filter(r => (r.tur || "").toLowerCase() === currentTur);
+
+      if (!list.length) {
+        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:36px;color:#666;">Bu kategoride henüz referans fotoğrafı eklenmemiş.</p>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((r, idx) => {
+        const noteText = r.not || r.yorum || "";
+        return `
+          <article class="ref-card" data-idx="${idx}">
+            <div class="ref-img-box">
+              <img src="${esc(r.foto || "")}" alt="${esc(r.baslik || "")}" onerror="this.style.display='none'" />
+            </div>
+            <div class="ref-body">
+              <span class="ref-tag">${esc(TUR_ADLARI[r.tur] || r.tur || "")}</span>
+              <h2 class="ref-title">${esc(r.baslik || "")}</h2>
+              ${r.konum ? `<div class="ref-meta">${esc(r.konum)}</div>` : ""}
+              ${noteText ? `<p class="ref-note">${esc(noteText)}</p>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".ref-card").forEach((card, i) => {
+        card.addEventListener("click", () => openModal(list[i]));
+      });
+    }
+
+    document.getElementById("ref-filters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".ref-filter-btn");
+      if (!btn) return;
+      document.querySelectorAll(".ref-filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentTur = btn.dataset.tur;
+      renderRefs();
+    });
+
+    function compressCustomerPhoto(file, maxWidth = 960, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("customer-ref-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const isim = document.getElementById("c-isim").value.trim();
+      const tur = document.getElementById("c-tur").value;
+      const yorum = document.getElementById("c-yorum").value.trim();
+      const statusEl = document.getElementById("c-status");
+      const submitBtn = document.getElementById("c-submit-btn");
+
+      if (!fotoInput.files || !fotoInput.files[0]) {
+        statusEl.textContent = "Lütfen bir uygulama fotoğrafı seçin.";
+        return;
+      }
+
+      if (!window.PerdeStore || typeof PerdeStore.submitPendingReferenceAsync !== "function") {
+        statusEl.textContent = "PerdeStore referans gönderim fonksiyonu bulunamadı.";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Gönderiliyor...";
+      statusEl.textContent = "";
+
+      try {
+        const dataUrl = await compressCustomerPhoto(fotoInput.files[0]);
+        let fotoUrl = dataUrl;
+
+        if (typeof PerdeStore.uploadImageAsync === "function") {
+          fotoUrl = await PerdeStore.uploadImageAsync(dataUrl, "bekleyen-referanslar");
+        }
+
+        await PerdeStore.submitPendingReferenceAsync({
+          tur,
+          konum: isim,
+          baslik: `${isim} — ${TUR_ADLARI[tur] || tur}`,
+          yorum,
+          foto: fotoUrl
+        });
+
+        e.target.reset();
+        previewBox.style.display = "none";
+        previewImg.src = "";
+        previewName.textContent = "";
+        statusEl.textContent = "Teşekkürler! Fotoğrafınız ve yorumunuz onay kuyruğuna alındı; incelemenin ardından yayınlanacaktır.";
+      } catch (err) {
+        console.error("Müşteri referans gönderim hatası:", err);
+        statusEl.textContent = "Gönderim sırasında bir sorun oluştu: " + err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Gönderimi Hazırla / İlet";
+      }
+    });
+
+    (async function initRefs() {
+      try {
+        if (!window.PerdeStore || typeof PerdeStore.getReferencesAsync !== "function") {
+          throw new Error("PerdeStore bulunamadı.");
+        }
+        allRefs = await PerdeStore.getReferencesAsync();
+        renderRefs();
+      } catch (err) {
+        document.getElementById("ref-grid").innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:36px;color:#b42318;">Referanslar yüklenemedi: ${esc(err.message)}</p>`;
+      }
+    })();
+  </script>
+</body>
+</html>
